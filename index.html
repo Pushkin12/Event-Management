@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EventHub | Event Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <!-- NAV -->
+  <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EventHub</span>
+        </div>
+
+        <div id="desktopMenu" class="hidden md:flex items-center space-x-8">
+          <a href="#home" class="text-gray-700 hover:text-indigo-600 transition nav-link">Home</a>
+          <a href="#events" class="text-gray-700 hover:text-indigo-600 transition nav-link">Events</a>
+          <a href="#about" class="text-gray-700 hover:text-indigo-600 transition nav-link">About</a>
+          <a href="#contact" class="text-gray-700 hover:text-indigo-600 transition nav-link">Contact</a>
+        </div>
+
+        <div id="desktopRight" class="hidden md:flex items-center space-x-4">
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-2.5 h-5 w-5 text-gray-400"></i>
+            <input id="searchInput" type="text" placeholder="Search events..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="loginBtn" class="px-4 py-2 text-indigo-600 hover:text-indigo-700 transition">Login</button>
+          <button id="registerBtnTop" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Register</button>
+        </div>
+
+        <button id="menuBtn" class="md:hidden" aria-label="Toggle menu">
+          <i data-lucide="menu" class="h-6 w-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+      <div class="px-4 py-3 space-y-3">
+        <a href="#home" class="block text-gray-700 hover:text-indigo-600 nav-link">Home</a>
+        <a href="#events" class="block text-gray-700 hover:text-indigo-600 nav-link">Events</a>
+        <a href="#about" class="block text-gray-700 hover:text-indigo-600 nav-link">About</a>
+        <a href="#contact" class="block text-gray-700 hover:text-indigo-600 nav-link">Contact</a>
+        <div class="pt-3 space-y-2">
+          <button id="loginBtnMobile" class="w-full px-4 py-2 text-indigo-600 border border-indigo-600 rounded-lg">Login</button>
+          <button id="registerBtnMobile" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg">Register</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home" class="relative pt-16 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 text-center">
+      <h1 class="text-4xl md:text-6xl font-bold mb-6">Discover & Manage Amazing Events</h1>
+      <p class="text-xl md:text-2xl mb-8 text-indigo-100">Your all-in-one platform for finding, creating, and organizing unforgettable experiences</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button id="browseBtn" class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105">Browse Events</button>
+        <button id="createBtn" class="px-8 py-3 bg-transparent border-2 border-white text-white rounded-lg font-semibold hover:bg-white hover:text-indigo-600 transition">Create Event</button>
+      </div>
+    </div>
+    <svg viewBox="0 0 1440 120" class="absolute bottom-0 left-0 right-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#F9FAFB"/>
+    </svg>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="events" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center mb-6">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Upcoming Events</h2>
+      <p class="text-gray-600 text-lg">Discover exciting events happening near you</p>
+    </div>
+
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex gap-3 items-center">
+        <label class="text-sm text-gray-600">Filter:</label>
+        <select id="filterSelect" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          <option value="all">All</option>
+        </select>
+      </div>
+      <button id="viewAllBtn" class="text-indigo-600 hover:underline">View All Events</button>
+    </div>
+
+    <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="bg-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Event Categories</h2>
+      <p class="text-gray-600 text-lg mb-8">Browse events by your interests</p>
+      <div id="categoriesGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">About EventHub</h2>
+    <p class="text-gray-600 text-lg max-w-3xl mx-auto">Our platform helps you discover, organize, and participate in events effortlessly — from college fests to conferences. Connect with like-minded people, create memorable experiences, and manage everything in one place.</p>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="bg-gradient-to-r from-indigo-50 to-purple-50 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How It Works</h2>
+        <p class="text-gray-600 text-lg">Get started in just 4 simple steps</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+        <div><div class="w-16 h-16 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">1</div><h3 class="text-xl font-bold mb-2">Sign Up / Login</h3><p class="text-gray-600">Create your free account in seconds</p></div>
+        <div><div class="w-16 h-16 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">2</div><h3 class="text-xl font-bold mb-2">Browse Events</h3><p class="text-gray-600">Explore thousands of events near you</p></div>
+        <div><div class="w-16 h-16 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">3</div><h3 class="text-xl font-bold mb-2">Register or Create</h3><p class="text-gray-600">Join events or create your own</p></div>
+        <div><div class="w-16 h-16 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">4</div><h3 class="text-xl font-bold mb-2">Attend & Enjoy</h3><p class="text-gray-600">Get confirmed and enjoy the experience</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section id="newsletter" class="bg-indigo-600 py-16 text-center text-white">
+    <h2 class="text-3xl font-bold mb-4">Stay Updated</h2>
+    <p class="text-indigo-100 mb-8">Subscribe to get updates on new events and exclusive offers</p>
+    <div id="subscribeBox" class="flex flex-col sm:flex-row gap-4 justify-center">
+      <input id="emailInput" type="email" placeholder="Enter your email" class="px-6 py-3 rounded-lg flex-1 max-w-md focus:outline-none focus:ring-2 focus:ring-white" />
+      <button id="subscribeBtn" class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-gray-100 transition">Subscribe</button>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Get In Touch</h2>
+      <p class="text-gray-600 text-lg">Have questions? We'd love to hear from you</p>
+    </div>
+    <div class="max-w-2xl mx-auto">
+      <form id="contactForm" class="space-y-6">
+        <input id="contactName" type="text" placeholder="Your Name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="contactEmail" type="email" placeholder="Your Email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <textarea id="contactMsg" placeholder="Your Message" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button type="submit" class="w-full px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h3 class="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">EventHub</h3>
+      <p class="text-gray-400 mb-6">© 2025 EventHub. All rights reserved. Made with ❤️ for event lovers everywhere.</p>
+    </div>
+  </footer>
+
+  <!-- REGISTER MODAL -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full mx-4 p-6">
+      <div class="flex justify-between items-start">
+        <h3 id="modalTitle" class="text-xl font-bold">Register for Event</h3>
+        <button id="modalClose" class="text-gray-600 hover:text-gray-800"><i data-lucide="x"></i></button>
+      </div>
+      <p id="modalSubtitle" class="text-gray-600 mt-2"></p>
+
+      <form id="registrationForm" class="mt-4 space-y-4">
+        <input id="regName" type="text" placeholder="Your Name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="regEmail" type="email" placeholder="Your Email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex justify-end gap-2">
+          <button type="button" id="modalCancel" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Register</button>
+        </div>
+      </form>
+
+      <div id="registrationSuccess" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700"></div>
+    </div>
+  </div>
+
+<script>
+  // create icons
+  lucide.createIcons();
+
+  /*************************
+   * Application state
+   *************************/
+  const events = [
+    { id: 1, title: "Tech Innovation Summit 2025", date: "Nov 15, 2025", time: "9:00 AM", location: "Silicon Valley Convention Center", image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=500&fit=crop", category: "Tech", attendees: 250 },
+    { id: 2, title: "Summer Music Festival", date: "Nov 20, 2025", time: "6:00 PM", location: "Central Park Amphitheater", image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=800&h=500&fit=crop", category: "Music", attendees: 500 },
+    { id: 3, title: "Digital Marketing Workshop", date: "Nov 22, 2025", time: "2:00 PM", location: "Business Hub Co-working", image: "https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&h=500&fit=crop", category: "Corporate", attendees: 80 },
+    { id: 4, title: "Annual Marathon Challenge", date: "Nov 25, 2025", time: "6:00 AM", location: "City Stadium", image: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800&h=500&fit=crop", category: "Sports", attendees: 1200 }
+  ];
+
+  const categories = [
+    { name: "Educational", icon: "🎓", color: "bg-blue-100 text-blue-600" },
+    { name: "Music", icon: "🎶", color: "bg-purple-100 text-purple-600" },
+    { name: "Corporate", icon: "💼", color: "bg-green-100 text-green-600" },
+    { name: "Sports", icon: "🏃", color: "bg-orange-100 text-orange-600" },
+    { name: "Tech", icon: "💻", color: "bg-indigo-100 text-indigo-600" },
+    { name: "Arts", icon: "🎨", color: "bg-pink-100 text-pink-600" }
+  ];
+
+  /*************************
+   * Helpers & DOM refs
+   *************************/
+  const eventsGrid = document.getElementById('eventsGrid');
+  const categoriesGrid = document.getElementById('categoriesGrid');
+  const filterSelect = document.getElementById('filterSelect');
+  const searchInput = document.getElementById('searchInput');
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const browseBtn = document.getElementById('browseBtn');
+  const createBtn = document.getElementById('createBtn');
+  const registerTop = document.getElementById('registerBtnTop');
+  const registerMobile = document.getElementById('registerBtnMobile');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginBtnMobile = document.getElementById('loginBtnMobile');
+
+  // Modal refs
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSubtitle = document.getElementById('modalSubtitle');
+  const modalClose = document.getElementById('modalClose');
+  const modalCancel = document.getElementById('modalCancel');
+  const registrationForm = document.getElementById('registrationForm');
+  const registrationSuccess = document.getElementById('registrationSuccess');
+
+  /*************************
+   * Render functions
+   *************************/
+  function renderFilterOptions() {
+    // gather unique categories from events
+    const unique = [...new Set(events.map(e => e.category))];
+    filterSelect.innerHTML = `<option value="all">All</option>` + unique.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+  }
+
+  function renderEvents(list = events) {
+    eventsGrid.innerHTML = '';
+    list.forEach(ev => {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1';
+      card.dataset.eventId = ev.id;
+      card.innerHTML = `
+        <img src="${ev.image}" alt="${ev.title}" class="w-full h-48 object-cover" />
+        <div class="p-5">
+          <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-semibold">${ev.category}</span>
+          <h3 class="text-lg font-bold text-gray-900 mt-3 mb-2">${ev.title}</h3>
+          <div class="space-y-2 text-sm text-gray-600">
+            <div><i data-lucide="calendar" class="inline h-4 w-4 mr-2"></i>${ev.date}</div>
+            <div><i data-lucide="clock" class="inline h-4 w-4 mr-2"></i>${ev.time}</div>
+            <div><i data-lucide="map-pin" class="inline h-4 w-4 mr-2"></i>${ev.location}</div>
+            <div class="attendees-row"><i data-lucide="users" class="inline h-4 w-4 mr-2"></i><span class="attendees-count">${ev.attendees}</span> attending</div>
+          </div>
+          <button data-event-id="${ev.id}" class="register-btn w-full mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Register Now</button>
+        </div>
+      `;
+      eventsGrid.appendChild(card);
+    });
+    lucide.createIcons(); // re-create any inline icons
+  }
+
+  function renderCategories() {
+    categoriesGrid.innerHTML = '';
+    categories.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = `${c.color} p-6 rounded-xl text-center hover:shadow-lg transition transform hover:scale-105`;
+      btn.innerHTML = `<div class="text-4xl mb-2">${c.icon}</div><div class="font-semibold">${c.name}</div>`;
+      btn.addEventListener('click', () => {
+        // filter events by category name (case-insensitive contains)
+        const filtered = events.filter(ev => ev.category.toLowerCase() === c.name.toLowerCase() || c.name.toLowerCase() === 'all');
+        renderEvents(filtered.length ? filtered : events.filter(ev => ev.category.toLowerCase().includes(c.name.toLowerCase())));
+        window.scrollTo({ top: document.getElementById('events').offsetTop - 80, behavior: 'smooth' });
+      });
+      categoriesGrid.appendChild(btn);
+    });
+  }
+
+  /*************************
+   * Interactions
+   *************************/
+  // Mobile menu toggle
+  let mobileOpen = false;
+  menuBtn.addEventListener('click', () => {
+    mobileOpen = !mobileOpen;
+    mobileMenu.classList.toggle('hidden', !mobileOpen);
+    menuBtn.innerHTML = mobileOpen ? '<i data-lucide="x" class="h-6 w-6"></i>' : '<i data-lucide="menu" class="h-6 w-6"></i>';
+    lucide.createIcons();
+  });
+
+  // Nav link smooth scroll
+  document.querySelectorAll('.nav-link').forEach(a => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const href = a.getAttribute('href');
+      const el = document.querySelector(href);
+      if (el) {
+        const top = el.offsetTop - 70;
+        window.scrollTo({ top, behavior: 'smooth' });
+        // close mobile menu if open
+        if (mobileOpen) { mobileMenu.classList.add('hidden'); mobileOpen = false; menuBtn.innerHTML = '<i data-lucide="menu" class="h-6 w-6"></i>'; lucide.createIcons(); }
+      }
+    });
+  });
+
+  // Browse / Create / Top Register / Login handlers (simulate actions)
+  browseBtn.addEventListener('click', () => {
+    document.querySelector('#events').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  createBtn.addEventListener('click', () => {
+    alert('Create Event: This is a front-end demo. In the real app you would be redirected to the event creation form.');
+  });
+  registerTop.addEventListener('click', () => {
+    alert('Register: Please pick an event and click its "Register Now" button.');
+  });
+  registerMobile.addEventListener('click', () => {
+    alert('Register (mobile): Please pick an event and click its "Register Now" button.');
+  });
+  loginBtn.addEventListener('click', () => alert('Login: This is a demo. Login flow is not implemented.'));
+  loginBtnMobile.addEventListener('click', () => alert('Login (mobile): This is a demo.'));
+
+  // Filter change
+  filterSelect.addEventListener('change', () => {
+    const val = filterSelect.value;
+    if (val === 'all') renderEvents();
+    else renderEvents(events.filter(ev => ev.category === val));
+  });
+
+  // Search functionality (simple)
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { renderEvents(); return; }
+    const results = events.filter(ev => (ev.title + ' ' + ev.location + ' ' + ev.category).toLowerCase().includes(q));
+    renderEvents(results);
+  });
+
+  // Event delegation for Register Now buttons
+  eventsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.register-btn');
+    if (!btn) return;
+    const eventId = Number(btn.dataset.eventId);
+    const ev = events.find(x => x.id === eventId);
+    if (!ev) return;
+    openRegistrationModal(ev);
+  });
+
+  /*************************
+   * Modal & Registration
+   *************************/
+  function openRegistrationModal(ev) {
+    modalTitle.textContent = `Register: ${ev.title}`;
+    modalSubtitle.textContent = `${ev.date} • ${ev.time} • ${ev.location}`;
+    modalOverlay.classList.remove('hidden');
+    registrationSuccess.classList.add('hidden');
+    registrationForm.style.display = 'block';
+    document.getElementById('regName').value = '';
+    document.getElementById('regEmail').value = '';
+    // store current eventId on overlay for submit handler
+    modalOverlay.dataset.currentEventId = ev.id;
+    document.body.style.overflow = 'hidden'; // prevent background scroll
+  }
+
+  function closeModal() {
+    modalOverlay.classList.add('hidden');
+    registrationSuccess.classList.add('hidden');
+    registrationForm.style.display = 'block';
+    document.body.style.overflow = ''; 
+    delete modalOverlay.dataset.currentEventId;
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modalCancel.addEventListener('click', closeModal);
+
+  registrationForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const eventId = Number(modalOverlay.dataset.currentEventId);
+    if (!name || !email) {
+      registrationSuccess.classList.remove('hidden');
+      registrationSuccess.textContent = 'Please fill name and email.';
+      registrationSuccess.classList.remove('bg-green-50');
+      registrationSuccess.classList.add('bg-yellow-50');
+      registrationSuccess.style.color = '#92400e';
+      return;
+    }
+
+    // simulate registration success
+    registrationForm.style.display = 'none';
+    registrationSuccess.classList.remove('hidden');
+    registrationSuccess.classList.add('bg-green-50');
+    registrationSuccess.style.color = '#065f46';
+    registrationSuccess.textContent = `Thanks ${name}! You are registered for the event. A confirmation has been (simulated) sent to ${email}.`;
+
+    // update local attendees count in state & UI
+    const evObj = events.find(x => x.id === eventId);
+    if (evObj) {
+      evObj.attendees += 1;
+      // update attendees text in card
+      const card = eventsGrid.querySelector(`[data-event-id="${eventId}"]`);
+      if (card) {
+        const countSpan = card.querySelector('.attendees-count');
+        if (countSpan) countSpan.textContent = evObj.attendees;
+      }
+    }
+
+    // close modal after a short delay
+    setTimeout(() => {
+      closeModal();
+    }, 2200);
+  });
+
+  // clicking outside modal content closes modal
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  /*************************
+   * Newsletter
+   *************************/
+  const subscribeBtn = document.getElementById('subscribeBtn');
+  const subscribeBox = document.getElementById('subscribeBox');
+  subscribeBtn.addEventListener('click', () => {
+    const input = document.getElementById('emailInput');
+    const email = input.value.trim();
+    if (!email) { alert('Please enter an email to subscribe.'); return; }
+    subscribeBox.innerHTML = `<div class='bg-green-500 text-white px-6 py-3 rounded-lg inline-block'>✓ Successfully subscribed with ${escapeHtml(email)}!</div>`;
+    setTimeout(() => {
+      subscribeBox.innerHTML = `<input id="emailInput" type="email" placeholder="Enter your email" class="px-6 py-3 rounded-lg flex-1 max-w-md focus:outline-none focus:ring-2 focus:ring-white" />
+                               <button id="subscribeBtn" class="px-8 py-3 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-gray-100 transition">Subscribe</button>`;
+      // rebind the new subscribe button
+      const newBtn = document.getElementById('subscribeBtn');
+      newBtn.addEventListener('click', () => subscribeBtnClickHandler());
+    }, 3000);
+  });
+
+  function subscribeBtnClickHandler() {
+    const input = document.getElementById('emailInput');
+    const email = input ? input.value.trim() : '';
+    if (!email) { alert('Please enter an email to subscribe.'); return; }
+    subscribeBox.innerHTML = `<div class='bg-green-500 text-white px-6 py-3 rounded-lg inline-block'>✓ Successfully subscribed with ${escapeHtml(email)}!</div>`;
+  }
+
+  /*************************
+   * Contact form
+   *************************/
+  const contactForm = document.getElementById('contactForm');
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('contactName').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const msg = document.getElementById('contactMsg').value.trim();
+    if (!name || !email || !msg) { alert('Please fill all contact fields.'); return; }
+    alert(`Thanks ${name}! Your message has been received (simulated). We will reply to ${email}.`);
+    contactForm.reset();
+  });
+
+  /*************************
+   * Utility
+   *************************/
+  function escapeHtml(str) {
+    return str.replace(/[&<>"'`=\/]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','`':'&#x60;','=':'&#x3D;'}[s]));
+  }
+
+  /*************************
+   * Initial render
+   *************************/
+  function init() {
+    renderEvents();
+    renderCategories();
+    renderFilterOptions();
+
+    // attach a click handler for the initial subscribe btn (the one present at load)
+    const initialSubscribeBtn = document.getElementById('subscribeBtn');
+    if (initialSubscribeBtn) initialSubscribeBtn.addEventListener('click', () => subscribeBtn.click());
+
+    // ensure lucide icons are created after initial DOM operations
+    lucide.createIcons();
+  }
+
+  init();
+</script>
+
+</body>
+</html>
